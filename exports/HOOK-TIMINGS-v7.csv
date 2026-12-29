@@ -1,0 +1,35 @@
+order,srt_sentence_start_s,srt_sentence_end_s,spoken_phrase,asset,verified_word_start_s,verified_word_end_s,visual_in_s,visual_out_s,notes
+1,0.000,6.200,এই শীতে,01-snowflake.png,1.65,2.07,1.65,2.31,First speech onset measured 1.65s (source silent 0-1.65s); text+icon reveal at onset. V7.1 fixes: shared-baseline straight lines; purple brand band behind panel light captions; stronger full-mode purple gradient; faster reveal; keyword icon windows; peak-refined word onsets. V7.2: shade kept full at bottom; white captions removed (gold on shade); title lowered into shade so product stays clear | offset visual_in-verified_start 0ms
+2,0.000,6.200,বাবা-মা,02-family.png,2.31,2.85,2.31,3.90,Chunk text আপনার বাবা-মা from বাবা onset; আপনার spoken 2.07-2.31; family icon in at বাবা | offset visual_in-verified_start 0ms
+3,0.000,6.200,ছোট শিশু,02-family.png,3.11,3.85,2.85,3.90,Chunk কিংবা ছোট শিশুর জন্য from কিংবা (dip resume 2.85); ছোট onset ~3.11 inside chunk | offset visual_in-verified_start -260ms
+4,0.000,6.200,হঠাৎ যদি,,3.90,4.42,3.90,4.42,Family icon cleared at হঠাৎ onset | offset visual_in-verified_start 0ms
+5,0.000,6.200,গরম পানির দরকার পড়ে,hot-water-clear.png,4.42,5.33,4.42,5.33,NEW clear-water icon replaces brown tea; in at গরম onset | offset visual_in-verified_start 0ms
+6,6.200,10.200,তাহলে কি,,5.65,7.33,5.65,7.39,Question buildup part 1; no icon | offset visual_in-verified_start 0ms
+7,6.200,10.200,চুলায়,03-stove.png,7.39,7.64,7.39,9.05,"Stove icon only during চুলায়/পানি গরম keyword window (onset dip resume 7.39, out 9.05) | offset visual_in-verified_start 0ms"
+8,6.200,10.200,পানি গরম,,7.90,9.62,7.90,9.88,offset visual_in-verified_start 0ms
+9,6.200,10.200,করবেন?,,9.88,10.49,9.88,10.69,Coral word only at its spoken onset (dip resume 9.88); not at 6.2 | offset visual_in-verified_start 0ms
+10,10.200,17.600,এখন এত ঝামেলা,,10.69,11.95,10.69,12.11,Sentence onset at dip resume 10.69; hero phrase before কেন নিবেন; gold on full shade (no white text) | offset visual_in-verified_start 0ms
+11,10.200,17.600,কেন নিবেন?,,12.11,12.55,12.11,12.72,Gold hook at dip resume 12.11 | offset visual_in-verified_start 0ms
+12,10.200,17.600,কারণ আপনাদের সব ঝামেলা সহজ করতে,,12.72,15.08,12.72,15.37,Gold on full shade; words revealed in spoken order | offset visual_in-verified_start 0ms
+13,10.200,17.600,প্রিমিয়াম শপ নিয়ে এলো,premium-shop.png,15.37,16.39,15.37,16.67,Brand name only at spoken name (dip resume 15.37); logo plate already in V6 position | offset visual_in-verified_start 0ms
+14,10.200,17.600,প্রিমিয়াম প্রেস্টিজ ইলেকট্রিক গ্লাস কেটলি,,16.67,17.05,16.67,17.33,"Complete PRESTIGE / ELECTRIC GLASS KETTLE title in existing title slot at product-name onset; lowered into shade, kettle stays clear | offset visual_in-verified_start 0ms"
+15,17.600,25.000,স্মার্ট শেপের ইলেকট্রিক কেটলি,,17.33,19.28,17.33,19.28,Sentence onset at burst 17.32 (peak 17.36); gold on full shade | offset visual_in-verified_start 0ms
+16,17.600,25.000,গ্লাস বডি,glass-body-detail.png,19.28,21.90,19.28,22.76,NEW glass-body icon replaces magnifier; panel cut at গ্লাস onset (dip resume 19.28); chunk incl. হওয়ায় | offset visual_in-verified_start 0ms
+17,17.600,25.000,বাইরে থেকেই আপনি দেখতে পারবেন,glass-body-detail.png,22.76,24.31,22.76,24.48,offset visual_in-verified_start 0ms
+18,17.600,25.000,ভেতরে পানি ফুটছে কিনা,glass-body-detail.png,24.48,25.99,24.48,25.99,Glass icon stays (illustrative); no fake boiling footage | offset visual_in-verified_start 0ms
+19,25.000,31.200,মাত্র দুই থেকে তিন মিনিটে,06-stopwatch.png,26.30,27.64,26.30,27.90,"Stopwatch only during time-phrase keyword window (dip resume 26.30, out 27.90); spoken claim verbatim, no badge added | offset visual_in-verified_start 0ms"
+20,25.000,31.200,পানি দিয়ে,,27.71,28.55,27.71,28.62,offset visual_in-verified_start 0ms
+21,25.000,31.200,সুইচ অন,07-power-switch.png,28.62,30.37,28.62,30.49,Power-switch icon only at সুইচ অন; chunk সুইচ অন করলেই পেয়ে যাবেন | offset visual_in-verified_start 0ms
+22,25.000,31.200,ফুটন্ত গরম পানি,hot-water-clear.png,30.49,31.34,30.49,31.55,Warm-water graphic only at final phrase | offset visual_in-verified_start 0ms
+23,31.200,37.800,সেই সাথে আপনার পানি গরম দিয়ে,,31.55,33.50,31.55,33.60,offset visual_in-verified_start 0ms
+24,31.200,37.800,দাঁড়িয়ে থাকার ঝামেলা এড়াতে,06-stopwatch.png,33.60,35.40,33.60,36.40,Stopwatch for waiting phrase (same V6 slot); chunk held until অটো onset (এতে রয়েছে 35.4-36.4) | offset visual_in-verified_start 0ms
+25,31.200,37.800,অটো অফ-অন সুইচ,auto-off-switch.png,36.40,37.22,36.40,37.47,NEW switch icon replaces shield; single restrained press at 36.75; shield removed | offset visual_in-verified_start 0ms
+26,37.800,43.200,আর এখন শুধু আপনার সময় নয়,,37.47,39.21,37.47,39.25,"Hard cut panel->full at onset 37.47 (dip resume); pink arc at ~37.8-39s is baked into original footage (also in V6), preserved; gold on full shade | offset visual_in-verified_start 0ms"
+27,37.800,43.200,ইনভার্টার থাকায়,09-energy-saving.png,39.21,40.44,39.25,40.67,Panel cut at inverter onset; existing energy icon in same slot; chunk incl. আপনার | offset visual_in-verified_start 40ms
+28,37.800,43.200,বিদ্যুৎ খরচও সাশ্রয় হবে,energy-saving-power.png,40.67,43.12,40.67,43.12,NEW energy icon at savings phrase (dip resume 40.67); no percentage added | offset visual_in-verified_start 0ms
+29,43.200,50.916,তাই আর দেরি না করে,,43.31,44.00,43.31,44.36,Actual spoken wording (not paraphrase); gold on full shade | offset visual_in-verified_start 0ms
+30,43.200,50.916,অর্ডার নাও বাটনে,10-cart.png,44.36,45.33,44.36,47.93,Existing V6 button reveals at অর্ডার onset (dip resume 44.36) | offset visual_in-verified_start 0ms
+31,43.200,50.916,ক্লিক করে,13-mouse-cursor.png,45.72,46.18,45.72,46.20,"Cursor enters from right edge from 45.20, ONE press exactly at ক্লিক onset 45.72 (dip resume); button 0.94 for 3 frames + one ripple; no repeat | offset visual_in-verified_start 0ms"
+32,43.200,50.916,অর্ডারটি কনফার্ম করুন,,46.20,47.90,44.36,47.93,Button remains; no new text | offset visual_in-verified_start -1840ms
+33,43.200,50.916,অথবা সরাসরি,,47.93,48.40,47.93,48.23,End-card crossfade 0.30s at অথবা onset; V6 end-card composition unchanged | offset visual_in-verified_start 0ms
+34,43.200,50.916,চলে আসুন আমাদের শপে,12-storefront.png,49.11,50.89,47.93,50.89,Storefront+shop line are part of locked V6 end card shown from 47.93; website readable to last frame | offset visual_in-verified_start -1180ms
