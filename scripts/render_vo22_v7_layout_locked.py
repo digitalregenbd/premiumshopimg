@@ -11,7 +11,7 @@ original audio (pause/dip anchors + syllable-nuclei peaks in chunk spans).
 V7.1: shared-baseline straight lines; purple brand band behind panel light
 captions; stronger full-mode purple gradient; faster reveal; keyword icon
 windows. V7.2: full shade kept at bottom; no white captions (gold on shade);
-title block lowered into shade so product stays clear.
+title block lowered into shade so product stays clear. V7.3: panel mode also full purple shade (no light bg anywhere); all panel captions gold on shade.
 Original audio copied untouched; single moov + faststart.
 """
 import os, sys, json, math, subprocess, csv
@@ -195,6 +195,8 @@ STYLE_DEF={
 }
 def style_for(chunk_style, mode):
     st=dict(STYLE_DEF[chunk_style])
+    if mode=="panel" and chunk_style=="plum":
+        st.update(color=GOLD,size=62,bottom=PANEL_TEXT_BOTTOM)  # plum on light retired: gold on shade
     if mode=="full":
         if chunk_style=="gold": st["bottom"]=FULL_GOLD_BOTTOM
         if chunk_style=="plum": st["bottom"]=FULL_WHITE_BOTTOM
@@ -371,6 +373,14 @@ def gradient_layer():
     arr[:,:,3]=np.repeat((alpha*255).astype(np.uint8)[:,None],W,axis=1)
     return Image.fromarray(arr,"RGBA")
 GRADIENT=gradient_layer()
+def _panel_bg():
+    yy=np.arange(H,dtype=np.float32)
+    tt=yy/(H-1)
+    top=np.array((108,17,156),dtype=np.float32); bot=np.array((33,15,49),dtype=np.float32)
+    col=(top[None,:]*(1-tt[:,None])+bot[None,:]*tt[:,None]).astype(np.uint8)
+    arr=np.repeat(col[:,None,:],W,axis=1)
+    return Image.fromarray(arr,"RGB").convert("RGBA")
+PANEL_BG_IMG=_panel_bg()
 LOGO_IMG=Image.open(LOGO).convert("RGBA")
 def _logo_layer(plate):
     x,y,w,h,r=plate
@@ -587,16 +597,10 @@ def inset_video(orig_img):
     resized=orig_img.resize((980,1470),Image.BILINEAR)
     return resized.crop((0,0,980,1080))
 def compose_panel(orig_img,t):
-    frame=Image.new("RGBA",(W,H),PANEL_BG+(255,))
+    frame=PANEL_BG_IMG.copy()
     vid=inset_video(orig_img)
     # rounded corners: paste via mask
     frame.paste(vid,(INSET[0],INSET[1]),INSET_MASK)
-    _ba=panel_band_alpha(t)
-    if _ba>0.01:
-        _band=PANEL_BAND
-        if _ba<0.999:
-            _r,_g,_b,_a=_band.split(); _a=_a.point(lambda v:int(v*_ba)); _band=Image.merge("RGBA",(_r,_g,_b,_a))
-        frame.alpha_composite(_band)
     frame.alpha_composite(CARD_LAYER)
     draw_logo(frame,LOGO_PANEL_PLATE)
     draw_icon(frame,t)
@@ -687,7 +691,7 @@ ROWS=[
  (7,6.2,10.2,"চুলায়","03-stove.png",7.39,7.64,7.39,9.05,"Stove icon only during চুলায়/পানি গরম keyword window (onset dip resume 7.39, out 9.05)"),
  (8,6.2,10.2,"পানি গরম","",7.90,9.62,7.90,9.88,""),
  (9,6.2,10.2,"করবেন?","",9.88,10.49,9.88,10.69,"Coral word only at its spoken onset (dip resume 9.88); not at 6.2"),
- (10,10.2,17.6,"এখন এত ঝামেলা","",10.69,11.95,10.69,12.11,"Sentence onset at dip resume 10.69; hero phrase before কেন নিবেন; gold on full shade (no white text)"),
+ (10,10.2,17.6,"এখন এত ঝামেলা","",10.69,11.95,10.69,12.11,"Sentence onset at dip resume 10.69; hero phrase before কেন নিবেন; gold on full shade (no white text). V7.3: full panel shade, gold captions everywhere on shade"),
  (11,10.2,17.6,"কেন নিবেন?","",12.11,12.55,12.11,12.72,"Gold hook at dip resume 12.11"),
  (12,10.2,17.6,"কারণ আপনাদের সব ঝামেলা সহজ করতে","",12.72,15.08,12.72,15.37,"Gold on full shade; words revealed in spoken order"),
  (13,10.2,17.6,"প্রিমিয়াম শপ নিয়ে এলো","premium-shop.png",15.37,16.39,15.37,16.67,"Brand name only at spoken name (dip resume 15.37); logo plate already in V6 position"),

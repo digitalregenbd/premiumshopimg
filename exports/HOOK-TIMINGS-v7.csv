@@ -8,7 +8,7 @@ order,srt_sentence_start_s,srt_sentence_end_s,spoken_phrase,asset,verified_word_
 7,6.200,10.200,চুলায়,03-stove.png,7.39,7.64,7.39,9.05,"Stove icon only during চুলায়/পানি গরম keyword window (onset dip resume 7.39, out 9.05) | offset visual_in-verified_start 0ms"
 8,6.200,10.200,পানি গরম,,7.90,9.62,7.90,9.88,offset visual_in-verified_start 0ms
 9,6.200,10.200,করবেন?,,9.88,10.49,9.88,10.69,Coral word only at its spoken onset (dip resume 9.88); not at 6.2 | offset visual_in-verified_start 0ms
-10,10.200,17.600,এখন এত ঝামেলা,,10.69,11.95,10.69,12.11,Sentence onset at dip resume 10.69; hero phrase before কেন নিবেন; gold on full shade (no white text) | offset visual_in-verified_start 0ms
+10,10.200,17.600,এখন এত ঝামেলা,,10.69,11.95,10.69,12.11,"Sentence onset at dip resume 10.69; hero phrase before কেন নিবেন; gold on full shade (no white text). V7.3: full panel shade, gold captions everywhere on shade | offset visual_in-verified_start 0ms"
 11,10.200,17.600,কেন নিবেন?,,12.11,12.55,12.11,12.72,Gold hook at dip resume 12.11 | offset visual_in-verified_start 0ms
 12,10.200,17.600,কারণ আপনাদের সব ঝামেলা সহজ করতে,,12.72,15.08,12.72,15.37,Gold on full shade; words revealed in spoken order | offset visual_in-verified_start 0ms
 13,10.200,17.600,প্রিমিয়াম শপ নিয়ে এলো,premium-shop.png,15.37,16.39,15.37,16.67,Brand name only at spoken name (dip resume 15.37); logo plate already in V6 position | offset visual_in-verified_start 0ms
