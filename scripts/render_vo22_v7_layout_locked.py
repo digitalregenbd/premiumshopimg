@@ -11,7 +11,7 @@ original audio (pause/dip anchors + syllable-nuclei peaks in chunk spans).
 V7.1: shared-baseline straight lines; purple brand band behind panel light
 captions; stronger full-mode purple gradient; faster reveal; keyword icon
 windows. V7.2: full shade kept at bottom; no white captions (gold on shade);
-title block lowered into shade so product stays clear. V7.3: panel mode also full purple shade (no light bg anywhere); all panel captions gold on shade. V7.4: white icon card box and logo plate removed entirely; icons sit directly on grading (no white shade under icons), slightly larger for clarity.
+title block lowered into shade so product stays clear. V7.3: panel mode also full purple shade (no light bg anywhere); all panel captions gold on shade. V7.4: white icon card box and logo plate removed entirely; icons sit directly on grading (no white shade under icons), slightly larger for clarity. V7.5 per user: panel/inset frame REMOVED entirely - whole video full-bleed like the full-mode reference, purple grading at bottom, all captions gold on grading; icons placed in grading zone at per-segment product-safe anchors (left over dark shawl, last two centre over dress), never over kettle/box.
 Original audio copied untouched; single moov + faststart.
 """
 import os, sys, json, math, subprocess, csv
@@ -61,11 +61,7 @@ XFADE_FULL2 = 0.0  # hard cut: source footage has its own wipe ~37.8-39s (also i
 XFADE_END = 0.30
 
 def mode_at(t):
-    if t < T_FULL1: return "panel"
-    if t < T_PANEL2: return "full"
-    if t < T_FULL2: return "panel"
-    if t < T_PANEL3: return "full"
-    if t < T_FULL3: return "panel"
+    # V7.5: panel frame removed per user - full-bleed grading layout throughout
     if t < T_END: return "full"
     return "end"
 
@@ -101,20 +97,24 @@ CHUNKS = [
  (40.67,43.12,"gold","বিদ্যুৎ খরচও সাশ্রয় হবে"),
  (43.31,44.36,"white","তাই আর দেরি না করে"),
 ]
-# icons in panel card: (file, in, fade_out_end)
+# icons on grading, full-bleed (V7.5): (file, in, fade_out_end, cx, cy, size)
+# anchors measured per segment from original frames so icons never cover kettle/box:
+# left over dark shawl for most; centre over dress for the two energy segments
+# (39.25-43.12) where box (left) and kettle (right) fill the bottom corners.
 ICON_SEGS = [
- ("01-snowflake.png",1.65,2.31),
- ("02-family.png",2.31,3.90),
- ("hot-water-clear.png",4.42,5.33),
- ("03-stove.png",7.39,9.05),
- ("glass-body-detail.png",19.28,25.99),
- ("06-stopwatch.png",26.30,27.90),
- ("07-power-switch.png",28.62,30.49),
- ("hot-water-clear.png",30.49,33.60),
- ("06-stopwatch.png",33.60,36.40),
- ("auto-off-switch.png",36.40,37.47),
- ("09-energy-saving.png",39.25,40.67),
- ("energy-saving-power.png",40.67,43.12),
+ ("01-snowflake.png",1.65,2.31,540,1120,195),
+ ("02-family.png",2.31,3.90,540,1120,195),
+ ("hot-water-clear.png",4.42,5.33,540,1100,200),
+ ("03-stove.png",7.39,9.05,540,1100,200),
+ ("glass-body-detail.png",19.28,22.76,205,1140,190),
+ ("glass-body-detail.png",22.76,25.99,150,1300,170),
+ ("06-stopwatch.png",26.30,27.90,205,1140,200),
+ ("07-power-switch.png",28.62,30.49,185,1140,200),
+ ("hot-water-clear.png",30.49,33.60,205,1140,200),
+ ("06-stopwatch.png",33.60,36.40,205,1140,200),
+ ("auto-off-switch.png",36.40,37.47,205,1140,200),
+ ("09-energy-saving.png",39.25,40.67,540,1075,200),
+ ("energy-saving-power.png",40.67,43.12,540,1075,200),
 ]
 CLICK_T = 45.72       # spoken ক্লিক onset (dip resume 45.72)
 ORDER_T = 44.36       # spoken অর্ডার onset (button reveal)
@@ -195,8 +195,10 @@ STYLE_DEF={
 }
 def style_for(chunk_style, mode):
     st=dict(STYLE_DEF[chunk_style])
-    if mode=="panel" and chunk_style=="plum":
-        st.update(color=GOLD,size=62,bottom=PANEL_TEXT_BOTTOM)  # plum on light retired: gold on shade
+    if chunk_style=="plum":
+        st.update(color=GOLD,size=62,bottom=FULL_GOLD_BOTTOM)  # no plum/white on grading: gold on shade (all modes)
+    if chunk_style=="coral":
+        st["bottom"]=FULL_GOLD_BOTTOM
     if mode=="full":
         if chunk_style=="gold": st["bottom"]=FULL_GOLD_BOTTOM
         if chunk_style=="plum": st["bottom"]=FULL_WHITE_BOTTOM
@@ -437,11 +439,16 @@ def icon_img(name,size=170):
     key=(name,size)
     if key not in ICON_CACHE:
         im=Image.open(os.path.join(ICONS,name)).convert("RGBA")
-        ICON_CACHE[key]=im.resize((size,size),Image.LANCZOS)
+        # trim transparent padding so icon CONTENT fills `size` (clear visibility)
+        bb=im.getchannel("A").getbbox()
+        if bb:
+            x0=max(0,bb[0]-6); y0=max(0,bb[1]-6); x1=min(im.width,bb[2]+6); y1=min(im.height,bb[3]+6)
+            im=im.crop((x0,y0,x1,y1))
+        im.thumbnail((size,size),Image.LANCZOS)
+        ICON_CACHE[key]=im
     return ICON_CACHE[key]
 def draw_icon(frame,t):
-    cx,cy=CARD[0]+CARD[2]//2,CARD[1]+CARD[3]//2
-    for name,tin,tout in ICON_SEGS:
+    for name,tin,tout,cx,cy,sz in ICON_SEGS:
         # entrance window [tin, tin+0.20], exit fade [tout-0.18, tout]
         if t<tin or t>=tout: continue
         p=(t-tin)/0.20
@@ -453,8 +460,8 @@ def draw_icon(frame,t):
         if name=="auto-off-switch.png" and 36.75<=t<=36.95:
             pr=math.sin(math.pi*(t-36.75)/0.20); scale*=1-0.06*pr
         if alpha<=0.003: continue
-        base=icon_img(name,190)
-        nw=max(1,int(round(190*scale))); nh=nw
+        base=icon_img(name,sz)
+        nw=max(1,int(round(base.width*scale))); nh=max(1,int(round(base.height*scale)))
         im=base.resize((nw,nh),Image.LANCZOS) if scale!=1.0 else base
         if alpha<0.999:
             r,g,b,a=im.split(); a=a.point(lambda v:int(v*alpha)); im=Image.merge("RGBA",(r,g,b,a))
@@ -465,7 +472,7 @@ def draw_panel_text(frame,t):
             if ch[0]<t<ch[1]+0.18: draw_chunk(frame,ch,t,"panel",_i)
 def draw_full_text(frame,t):
     for _i,ch in enumerate(CHUNKS):
-        if ch[0]>=10.69 and ch[0]<19.28 or (ch[0]>=37.47 and ch[0]<43.31) or (ch[0]>=43.31 and ch[0]<47.93):
+        if ch[0]<47.93:
             if ch[0]<t<ch[1]+0.18:
                 if ch[2]=="title":
                     # PRESTIGE + ELECTRIC GLASS KETTLE (complete title, PRESTIGE anchor kept)
@@ -609,6 +616,7 @@ def compose_full(orig_img,t):
     frame=orig_img.convert("RGBA")
     frame.alpha_composite(GRADIENT)
     draw_logo(frame,LOGO_FULL_PLATE)
+    draw_icon(frame,t)
     draw_full_text(frame,t)
     if t>=ORDER_T:
         # button entrance fade 0.25s
@@ -635,8 +643,7 @@ def compose(t,orig_img):
             b=compose_full(orig_img,t)
             return Image.blend(b,ENDCARD,q)
         return ENDCARD.copy()
-    if m=="panel": return compose_panel(orig_img,t)
-    return compose_full(orig_img,t)
+    return compose_full(orig_img,t)  # V7.5: no panel frame anywhere
 # ---------- stills test ----------
 def render_stills(times):
     os.makedirs(os.path.join(ROOT,"work/stills_v7ll"),exist_ok=True)
@@ -681,7 +688,7 @@ def render_video():
 # ---------- CSV ----------
 ROWS=[
  # order,srt_start,srt_end,phrase,asset,ver_start,ver_end,visual_in,visual_out,notes
- (1,0,6.2,"এই শীতে","01-snowflake.png",1.65,2.07,1.65,2.31,"First speech onset measured 1.65s (source silent 0-1.65s); text+icon reveal at onset. V7.1 fixes: shared-baseline straight lines; purple brand band behind panel light captions; stronger full-mode purple gradient; faster reveal; keyword icon windows; peak-refined word onsets. V7.2: shade kept full at bottom; white captions removed (gold on shade); title lowered into shade so product stays clear"),
+ (1,0,6.2,"এই শীতে","01-snowflake.png",1.65,2.07,1.65,2.31,"V7.5 full-bleed grading throughout (panel frame removed per user); icons on grading at product-safe anchors, never over kettle/box. First speech onset measured 1.65s (source silent 0-1.65s); text+icon reveal at onset. V7.1 fixes: shared-baseline straight lines; purple brand band behind panel light captions; stronger full-mode purple gradient; faster reveal; keyword icon windows; peak-refined word onsets. V7.2: shade kept full at bottom; white captions removed (gold on shade); title lowered into shade so product stays clear"),
  (2,0,6.2,"বাবা-মা","02-family.png",2.31,2.85,2.31,3.90,"Chunk text আপনার বাবা-মা from বাবা onset; আপনার spoken 2.07-2.31; family icon in at বাবা"),
  (3,0,6.2,"ছোট শিশু","02-family.png",3.11,3.85,2.85,3.90,"Chunk কিংবা ছোট শিশুর জন্য from কিংবা (dip resume 2.85); ছোট onset ~3.11 inside chunk"),
  (4,0,6.2,"হঠাৎ যদি","",3.90,4.42,3.90,4.42,"Family icon cleared at হঠাৎ onset"),
@@ -696,7 +703,7 @@ ROWS=[
  (13,10.2,17.6,"প্রিমিয়াম শপ নিয়ে এলো","premium-shop.png",15.37,16.39,15.37,16.67,"Brand name only at spoken name (dip resume 15.37); logo plate already in V6 position"),
  (14,10.2,17.6,"প্রিমিয়াম প্রেস্টিজ ইলেকট্রিক গ্লাস কেটলি","",16.67,17.05,16.67,17.33,"Complete PRESTIGE / ELECTRIC GLASS KETTLE title in existing title slot at product-name onset; lowered into shade, kettle stays clear"),
  (15,17.6,25.0,"স্মার্ট শেপের ইলেকট্রিক কেটলি","",17.33,19.28,17.33,19.28,"Sentence onset at burst 17.32 (peak 17.36); gold on full shade"),
- (16,17.6,25.0,"গ্লাস বডি","glass-body-detail.png",19.28,21.90,19.28,22.76,"NEW glass-body icon replaces magnifier; panel cut at গ্লাস onset (dip resume 19.28); chunk incl. হওয়ায়"),
+ (16,17.6,25.0,"গ্লাস বডি","glass-body-detail.png",19.28,21.90,19.28,22.76,"NEW glass-body icon replaces magnifier; icon left on grading, clear of held kettle/box; chunk incl. হওয়ায়"),
  (17,17.6,25.0,"বাইরে থেকেই আপনি দেখতে পারবেন","glass-body-detail.png",22.76,24.31,22.76,24.48,""),
  (18,17.6,25.0,"ভেতরে পানি ফুটছে কিনা","glass-body-detail.png",24.48,25.99,24.48,25.99,"Glass icon stays (illustrative); no fake boiling footage"),
  (19,25.0,31.2,"মাত্র দুই থেকে তিন মিনিটে","06-stopwatch.png",26.30,27.64,26.30,27.90,"Stopwatch only during time-phrase keyword window (dip resume 26.30, out 27.90); spoken claim verbatim, no badge added"),
@@ -706,8 +713,8 @@ ROWS=[
  (23,31.2,37.8,"সেই সাথে আপনার পানি গরম দিয়ে","",31.55,33.50,31.55,33.60,""),
  (24,31.2,37.8,"দাঁড়িয়ে থাকার ঝামেলা এড়াতে","06-stopwatch.png",33.60,35.40,33.60,36.40,"Stopwatch for waiting phrase (same V6 slot); chunk held until অটো onset (এতে রয়েছে 35.4-36.4)"),
  (25,31.2,37.8,"অটো অফ-অন সুইচ","auto-off-switch.png",36.40,37.22,36.40,37.47,"NEW switch icon replaces shield; single restrained press at 36.75; shield removed"),
- (26,37.8,43.2,"আর এখন শুধু আপনার সময় নয়","",37.47,39.21,37.47,39.25,"Hard cut panel->full at onset 37.47 (dip resume); pink arc at ~37.8-39s is baked into original footage (also in V6), preserved; gold on full shade"),
- (27,37.8,43.2,"ইনভার্টার থাকায়","09-energy-saving.png",39.21,40.44,39.25,40.67,"Panel cut at inverter onset; existing energy icon in same slot; chunk incl. আপনার"),
+ (26,37.8,43.2,"আর এখন শুধু আপনার সময় নয়","",37.47,39.21,37.47,39.25,"Onset 37.47 (dip resume); pink arc at ~37.8-39s is baked into original footage (also in V6), preserved; gold on grading"),
+ (27,37.8,43.2,"ইনভার্টার থাকায়","09-energy-saving.png",39.21,40.44,39.25,40.67,"Inverter onset; energy icon centre over dress on grading-side, clear of box (left) and kettle (right); chunk incl. আপনার"),
  (28,37.8,43.2,"বিদ্যুৎ খরচও সাশ্রয় হবে","energy-saving-power.png",40.67,43.12,40.67,43.12,"NEW energy icon at savings phrase (dip resume 40.67); no percentage added"),
  (29,43.2,50.916,"তাই আর দেরি না করে","",43.31,44.00,43.31,44.36,"Actual spoken wording (not paraphrase); gold on full shade"),
  (30,43.2,50.916,"অর্ডার নাও বাটনে","10-cart.png",44.36,45.33,44.36,47.93,"Existing V6 button reveals at অর্ডার onset (dip resume 44.36)"),
