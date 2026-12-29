@@ -11,7 +11,7 @@ original audio (pause/dip anchors + syllable-nuclei peaks in chunk spans).
 V7.1: shared-baseline straight lines; purple brand band behind panel light
 captions; stronger full-mode purple gradient; faster reveal; keyword icon
 windows. V7.2: full shade kept at bottom; no white captions (gold on shade);
-title block lowered into shade so product stays clear. V7.3: panel mode also full purple shade (no light bg anywhere); all panel captions gold on shade. V7.4: white icon card box and logo plate removed entirely; icons sit directly on grading (no white shade under icons), slightly larger for clarity. V7.6: icons lowered further toward caption/grading per user (per-segment product-safe depth). V7.7 per user: ONE unified icon line (cy=1150 for every icon, close above captions; cx centre/left only where held kettle occupies centre; glass-body single segment, no mid-jump); text flash bug fixed (fade-out ran before end then popped back to alpha 1.0 at end) -> clean sequential fade-out before each chunk end (no pop-back, no overlapping double captions); smoother reveals (word 0.26s, blur 2.5, dy 7; icon entrance 0.30s no overshoot, exit 0.25s). V7.5 per user: panel/inset frame REMOVED entirely - whole video full-bleed like the full-mode reference, purple grading at bottom, all captions gold on grading; icons placed in grading zone at per-segment product-safe anchors (left over dark shawl, last two centre over dress), never over kettle/box.
+title block lowered into shade so product stays clear. V7.3: panel mode also full purple shade (no light bg anywhere); all panel captions gold on shade. V7.4: white icon card box and logo plate removed entirely; icons sit directly on grading (no white shade under icons), slightly larger for clarity. V7.6: icons lowered further toward caption/grading per user (per-segment product-safe depth). V7.8 per user: grading lowered to text zone only (starts y1260, was y1000 - no excess grading rising high); icons lowered close to captions (bottom ~1360, small gap) wherever product-safe, product-limited exceptions stay above kettle/box tops. V7.7 per user: ONE unified icon line (cy~1150 close above captions; cx centre/left only where held kettle occupies centre; glass-body single segment, no mid-jump); text flash bug fixed (fade-out ran before end then popped back to alpha 1.0 at end) -> clean sequential fade-out before each chunk end (no pop-back, no overlapping double captions); smoother reveals (word 0.26s, blur 2.5, dy 7; icon entrance 0.30s no overshoot, exit 0.25s). V7.5 per user: panel/inset frame REMOVED entirely - whole video full-bleed like the full-mode reference, purple grading at bottom, all captions gold on grading; icons placed in grading zone at per-segment product-safe anchors (left over dark shawl, last two centre over dress), never over kettle/box.
 Original audio copied untouched; single moov + faststart.
 """
 import os, sys, json, math, subprocess, csv
@@ -46,7 +46,7 @@ END_PLATE = (313, 290, 454, 172, 36)
 END_BUTTON = (200, 880, 680, 150, 48)
 END_BUTTON_FILL = (102, 17, 148)
 FULL_BUTTON = (348, 1338, 382, 122, 36)
-GRAD_PROFILE = [(0,0.0),(1000,0.0),(1100,0.18),(1200,0.38),(1300,0.55),(1400,0.70),(1500,0.85),(1580,0.93),(1620,0.97)]
+GRAD_PROFILE = [(0,0.0),(1260,0.0),(1330,0.30),(1400,0.58),(1470,0.78),(1540,0.90),(1620,0.96)]  # V7.8: grading only behind text zone, not rising to waist
 GRAD_COLOR = (33, 15, 49)
 GRAD_COLOR_TOP = (108, 17, 156)  # Premium Shop purple at top of grading
 PANEL_TEXT_BOTTOM = 1457   # gold ink bottom measured
@@ -102,16 +102,16 @@ CHUNKS = [
 # left over dark shawl for most; centre over dress for the two energy segments
 # (39.25-43.12) where box (left) and kettle (right) fill the bottom corners.
 ICON_SEGS = [
- ("01-snowflake.png",1.65,2.31,540,1150,195),
- ("02-family.png",2.31,3.90,540,1150,195),
+ ("01-snowflake.png",1.65,2.31,540,1260,195),
+ ("02-family.png",2.31,3.90,540,1270,195),
  ("hot-water-clear.png",4.42,5.33,540,1150,200),
- ("03-stove.png",7.39,9.05,540,1150,200),
+ ("03-stove.png",7.39,9.05,540,1175,200),
  ("glass-body-detail.png",19.28,25.99,195,1150,190),
- ("06-stopwatch.png",26.30,27.90,195,1150,200),
- ("07-power-switch.png",28.62,30.49,195,1150,200),
+ ("06-stopwatch.png",26.30,27.90,195,1260,200),
+ ("07-power-switch.png",28.62,30.49,195,1260,200),
  ("hot-water-clear.png",30.49,33.60,195,1150,200),
- ("06-stopwatch.png",33.60,36.40,195,1150,200),
- ("auto-off-switch.png",36.40,37.47,195,1150,200),
+ ("06-stopwatch.png",33.60,36.40,195,1260,200),
+ ("auto-off-switch.png",36.40,37.47,195,1220,200),
  ("09-energy-saving.png",39.25,40.67,540,1125,200),
  ("energy-saving-power.png",40.67,43.12,540,1140,200),
 ]
