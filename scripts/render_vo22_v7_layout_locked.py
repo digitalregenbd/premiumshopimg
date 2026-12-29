@@ -11,7 +11,7 @@ original audio (pause/dip anchors + syllable-nuclei peaks in chunk spans).
 V7.1: shared-baseline straight lines; purple brand band behind panel light
 captions; stronger full-mode purple gradient; faster reveal; keyword icon
 windows. V7.2: full shade kept at bottom; no white captions (gold on shade);
-title block lowered into shade so product stays clear. V7.3: panel mode also full purple shade (no light bg anywhere); all panel captions gold on shade. V7.4: white icon card box and logo plate removed entirely; icons sit directly on grading (no white shade under icons), slightly larger for clarity. V7.6: icons lowered further toward caption/grading per user (per-segment product-safe depth). V7.5 per user: panel/inset frame REMOVED entirely - whole video full-bleed like the full-mode reference, purple grading at bottom, all captions gold on grading; icons placed in grading zone at per-segment product-safe anchors (left over dark shawl, last two centre over dress), never over kettle/box.
+title block lowered into shade so product stays clear. V7.3: panel mode also full purple shade (no light bg anywhere); all panel captions gold on shade. V7.4: white icon card box and logo plate removed entirely; icons sit directly on grading (no white shade under icons), slightly larger for clarity. V7.6: icons lowered further toward caption/grading per user (per-segment product-safe depth). V7.7 per user: ONE unified icon line (cy=1150 for every icon, close above captions; cx centre/left only where held kettle occupies centre; glass-body single segment, no mid-jump); text flash bug fixed (fade-out ran before end then popped back to alpha 1.0 at end) -> clean sequential fade-out before each chunk end (no pop-back, no overlapping double captions); smoother reveals (word 0.26s, blur 2.5, dy 7; icon entrance 0.30s no overshoot, exit 0.25s). V7.5 per user: panel/inset frame REMOVED entirely - whole video full-bleed like the full-mode reference, purple grading at bottom, all captions gold on grading; icons placed in grading zone at per-segment product-safe anchors (left over dark shawl, last two centre over dress), never over kettle/box.
 Original audio copied untouched; single moov + faststart.
 """
 import os, sys, json, math, subprocess, csv
@@ -102,18 +102,17 @@ CHUNKS = [
 # left over dark shawl for most; centre over dress for the two energy segments
 # (39.25-43.12) where box (left) and kettle (right) fill the bottom corners.
 ICON_SEGS = [
- ("01-snowflake.png",1.65,2.31,540,1240,195),
- ("02-family.png",2.31,3.90,540,1240,195),
+ ("01-snowflake.png",1.65,2.31,540,1150,195),
+ ("02-family.png",2.31,3.90,540,1150,195),
  ("hot-water-clear.png",4.42,5.33,540,1150,200),
- ("03-stove.png",7.39,9.05,540,1160,200),
- ("glass-body-detail.png",19.28,22.76,205,1160,190),
- ("glass-body-detail.png",22.76,25.99,150,1310,170),
- ("06-stopwatch.png",26.30,27.90,205,1260,200),
- ("07-power-switch.png",28.62,30.49,185,1240,200),
- ("hot-water-clear.png",30.49,33.60,205,1190,200),
- ("06-stopwatch.png",33.60,36.40,205,1260,200),
- ("auto-off-switch.png",36.40,37.47,205,1210,200),
- ("09-energy-saving.png",39.25,40.67,540,1130,200),
+ ("03-stove.png",7.39,9.05,540,1150,200),
+ ("glass-body-detail.png",19.28,25.99,195,1150,190),
+ ("06-stopwatch.png",26.30,27.90,195,1150,200),
+ ("07-power-switch.png",28.62,30.49,195,1150,200),
+ ("hot-water-clear.png",30.49,33.60,195,1150,200),
+ ("06-stopwatch.png",33.60,36.40,195,1150,200),
+ ("auto-off-switch.png",36.40,37.47,195,1150,200),
+ ("09-energy-saving.png",39.25,40.67,540,1125,200),
  ("energy-saving-power.png",40.67,43.12,540,1140,200),
 ]
 CLICK_T = 45.72       # spoken ক্লিক onset (dip resume 45.72)
@@ -332,7 +331,7 @@ def paste_baseline(frame, layer, ink, base_y, cx, baseline_target, alpha_mul=1.0
 
 def draw_chunk(frame, chunk, t, mode, idx=None):
     onset,end,style_name,text=chunk
-    if t<onset or t>=end+0.18: return
+    if t<onset or t>=end+0.22: return
     st=style_for(style_name,mode)
     words=chunk_word_onsets(text,onset,end,idx)
     layers=[word_layer(w,st) for w,_ in words]
@@ -343,15 +342,18 @@ def draw_chunk(frame, chunk, t, mode, idx=None):
     widths=[(ink[2]-ink[0]+1)*fit for _l,ink,_b in layers]
     group_w=sum(widths)+space_w*fit*(len(words)-1)
     x_cursor=540-group_w/2
-    fade_out=clamp01((end-t)/0.18) if t<end else 0.0
-    if t>=end: fade_out=max(0.0,1-(t-end)/0.18)
+    # V7.7 flash fix: clean SEQUENTIAL fade - old text fades out 0.15s BEFORE end,
+    # next chunk reveals at its onset. (Old code: faded before end, then popped
+    # back to alpha 1.0 at t=end -> flash; post-end crossfade overlapped both
+    # centred captions -> garbled double text. Sequential avoids both.)
+    fade_out=clamp01((end-t)/0.15) if t<end else 0.0
     for (w,won),(img,ink,base_y),ww in zip(words,layers,widths):
-        p=ease_out((t-won)/0.16)
+        p=ease_out((t-won)/0.26)  # V7.7: slower, smoother word reveal (was 0.16 flashy)
         if p<=0:
             x_cursor+=ww+space_w*fit; continue
-        blur_r=(1-p)*4
-        dy=(1-p)*12
-        sc=(1.04-0.04*p)*fit
+        blur_r=(1-p)*2.5
+        dy=(1-p)*7
+        sc=(1.02-0.02*p)*fit
         a=p*fade_out
         if a>0.003:
             lay=blur_alpha(img,blur_r) if blur_r>0.2 else img
@@ -449,14 +451,15 @@ def icon_img(name,size=170):
     return ICON_CACHE[key]
 def draw_icon(frame,t):
     for name,tin,tout,cx,cy,sz in ICON_SEGS:
-        # entrance window [tin, tin+0.20], exit fade [tout-0.18, tout]
+        # V7.7 smoother: entrance [tin, tin+0.30] ease_out only (no overshoot pop),
+        # tiny 8px settle; exit fade [tout-0.25, tout]
         if t<tin or t>=tout: continue
-        p=(t-tin)/0.20
+        p=(t-tin)/0.30
         alpha=1.0; scale=1.0; xoff=0.0
         if p<1:
-            e=ease_out(p); alpha=e; scale=0.88+0.12*ease_out_back(p); xoff=(1-e)*28
-        if t>=tout-0.18:
-            q=(t-(tout-0.18))/0.18; q=clamp01(q); alpha*=1-q; scale*=1-0.04*q
+            e=ease_out(p); alpha=ease_out(min(1.0,p*1.6)); scale=0.92+0.08*e; xoff=(1-e)*8
+        if t>=tout-0.25:
+            q=(t-(tout-0.25))/0.25; q=clamp01(q); alpha*=1-q; scale*=1-0.04*q
         if name=="auto-off-switch.png" and 36.75<=t<=36.95:
             pr=math.sin(math.pi*(t-36.75)/0.20); scale*=1-0.06*pr
         if alpha<=0.003: continue
@@ -469,7 +472,7 @@ def draw_icon(frame,t):
 def draw_panel_text(frame,t):
     for _i,ch in enumerate(CHUNKS):
         if ch[2] in ("gold","plum","coral") and ((1.65<=ch[0]<10.69) or (19.28<=ch[0]<37.47) or (39.25<=ch[0]<43.31)):
-            if ch[0]<t<ch[1]+0.18: draw_chunk(frame,ch,t,"panel",_i)
+            if ch[0]<t<ch[1]+0.22: draw_chunk(frame,ch,t,"panel",_i)
 def draw_full_text(frame,t):
     for _i,ch in enumerate(CHUNKS):
         if ch[0]<47.93:
@@ -482,9 +485,9 @@ def draw_full_text(frame,t):
                         gold=dict(STYLE_DEF["title"]); gold.update(path=FONT_B,size=36,color=GOLD,tracking=0.12,bottom=1520,shadow=(30,18,45),salpha=0.55)
                         lay,ink,base_y=word_layer("ELECTRIC GLASS KETTLE",gold)
                         p=ease_out((t-ch[0])/0.30)
-                        fade=1.0 if t<ch[1] else max(0.0,1-(t-ch[1])/0.18)
+                        fade=clamp01((ch[1]-t)/0.15) if t<ch[1] else 0.0
                         if p>0 and fade>0:
-                            paste_baseline(frame,lay,ink,base_y,540,gold["bottom"]-int(0.16*gold["size"]),alpha_mul=p*fade,dy=(1-p)*14,scale=1.04-0.04*p)
+                            paste_baseline(frame,lay,ink,base_y,540,gold["bottom"]-int(0.16*gold["size"]),alpha_mul=p*fade,dy=(1-p)*7,scale=1.02-0.02*p)
                 else:
                     draw_chunk(frame,ch,t,"full",_i)
 # ---------- button / cursor / ripple ----------
