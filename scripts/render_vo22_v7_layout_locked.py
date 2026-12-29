@@ -11,7 +11,7 @@ original audio (pause/dip anchors + syllable-nuclei peaks in chunk spans).
 V7.1: shared-baseline straight lines; purple brand band behind panel light
 captions; stronger full-mode purple gradient; faster reveal; keyword icon
 windows. V7.2: full shade kept at bottom; no white captions (gold on shade);
-title block lowered into shade so product stays clear. V7.3: panel mode also full purple shade (no light bg anywhere); all panel captions gold on shade. V7.4: white icon card box and logo plate removed entirely; icons sit directly on grading (no white shade under icons), slightly larger for clarity. V7.5 per user: panel/inset frame REMOVED entirely - whole video full-bleed like the full-mode reference, purple grading at bottom, all captions gold on grading; icons placed in grading zone at per-segment product-safe anchors (left over dark shawl, last two centre over dress), never over kettle/box.
+title block lowered into shade so product stays clear. V7.3: panel mode also full purple shade (no light bg anywhere); all panel captions gold on shade. V7.4: white icon card box and logo plate removed entirely; icons sit directly on grading (no white shade under icons), slightly larger for clarity. V7.6: icons lowered further toward caption/grading per user (per-segment product-safe depth). V7.5 per user: panel/inset frame REMOVED entirely - whole video full-bleed like the full-mode reference, purple grading at bottom, all captions gold on grading; icons placed in grading zone at per-segment product-safe anchors (left over dark shawl, last two centre over dress), never over kettle/box.
 Original audio copied untouched; single moov + faststart.
 """
 import os, sys, json, math, subprocess, csv
@@ -102,19 +102,19 @@ CHUNKS = [
 # left over dark shawl for most; centre over dress for the two energy segments
 # (39.25-43.12) where box (left) and kettle (right) fill the bottom corners.
 ICON_SEGS = [
- ("01-snowflake.png",1.65,2.31,540,1120,195),
- ("02-family.png",2.31,3.90,540,1120,195),
- ("hot-water-clear.png",4.42,5.33,540,1100,200),
- ("03-stove.png",7.39,9.05,540,1100,200),
- ("glass-body-detail.png",19.28,22.76,205,1140,190),
- ("glass-body-detail.png",22.76,25.99,150,1300,170),
- ("06-stopwatch.png",26.30,27.90,205,1140,200),
- ("07-power-switch.png",28.62,30.49,185,1140,200),
- ("hot-water-clear.png",30.49,33.60,205,1140,200),
- ("06-stopwatch.png",33.60,36.40,205,1140,200),
- ("auto-off-switch.png",36.40,37.47,205,1140,200),
- ("09-energy-saving.png",39.25,40.67,540,1075,200),
- ("energy-saving-power.png",40.67,43.12,540,1075,200),
+ ("01-snowflake.png",1.65,2.31,540,1240,195),
+ ("02-family.png",2.31,3.90,540,1240,195),
+ ("hot-water-clear.png",4.42,5.33,540,1150,200),
+ ("03-stove.png",7.39,9.05,540,1160,200),
+ ("glass-body-detail.png",19.28,22.76,205,1160,190),
+ ("glass-body-detail.png",22.76,25.99,150,1310,170),
+ ("06-stopwatch.png",26.30,27.90,205,1260,200),
+ ("07-power-switch.png",28.62,30.49,185,1240,200),
+ ("hot-water-clear.png",30.49,33.60,205,1190,200),
+ ("06-stopwatch.png",33.60,36.40,205,1260,200),
+ ("auto-off-switch.png",36.40,37.47,205,1210,200),
+ ("09-energy-saving.png",39.25,40.67,540,1130,200),
+ ("energy-saving-power.png",40.67,43.12,540,1140,200),
 ]
 CLICK_T = 45.72       # spoken ক্লিক onset (dip resume 45.72)
 ORDER_T = 44.36       # spoken অর্ডার onset (button reveal)
