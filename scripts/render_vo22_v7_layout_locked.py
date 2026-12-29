@@ -11,7 +11,7 @@ original audio (pause/dip anchors + syllable-nuclei peaks in chunk spans).
 V7.1: shared-baseline straight lines; purple brand band behind panel light
 captions; stronger full-mode purple gradient; faster reveal; keyword icon
 windows. V7.2: full shade kept at bottom; no white captions (gold on shade);
-title block lowered into shade so product stays clear. V7.3: panel mode also full purple shade (no light bg anywhere); all panel captions gold on shade.
+title block lowered into shade so product stays clear. V7.3: panel mode also full purple shade (no light bg anywhere); all panel captions gold on shade. V7.4: white icon card box and logo plate removed entirely; icons sit directly on grading (no white shade under icons), slightly larger for clarity.
 Original audio copied untouched; single moov + faststart.
 """
 import os, sys, json, math, subprocess, csv
@@ -396,9 +396,9 @@ def _logo_layer(plate):
     return layer
 LOGO_LAYERS={}
 def draw_logo(frame, plate):
-    key=plate
-    if key not in LOGO_LAYERS: LOGO_LAYERS[key]=_logo_layer(plate)
-    frame.alpha_composite(LOGO_LAYERS[key])
+    x,y,w,h,r=plate
+    lw,lh=LOGO_IMG.size
+    frame.alpha_composite(LOGO_IMG,(x+(w-lw)//2,y+(h-lh)//2))
 def card_layer():
     x,y,w,h,r=CARD
     img=Image.new("RGBA",(W,H),(0,0,0,0)); d=ImageDraw.Draw(img)
@@ -453,8 +453,8 @@ def draw_icon(frame,t):
         if name=="auto-off-switch.png" and 36.75<=t<=36.95:
             pr=math.sin(math.pi*(t-36.75)/0.20); scale*=1-0.06*pr
         if alpha<=0.003: continue
-        base=icon_img(name,170)
-        nw=max(1,int(round(170*scale))); nh=nw
+        base=icon_img(name,190)
+        nw=max(1,int(round(190*scale))); nh=nw
         im=base.resize((nw,nh),Image.LANCZOS) if scale!=1.0 else base
         if alpha<0.999:
             r,g,b,a=im.split(); a=a.point(lambda v:int(v*alpha)); im=Image.merge("RGBA",(r,g,b,a))
@@ -601,7 +601,6 @@ def compose_panel(orig_img,t):
     vid=inset_video(orig_img)
     # rounded corners: paste via mask
     frame.paste(vid,(INSET[0],INSET[1]),INSET_MASK)
-    frame.alpha_composite(CARD_LAYER)
     draw_logo(frame,LOGO_PANEL_PLATE)
     draw_icon(frame,t)
     draw_panel_text(frame,t)
